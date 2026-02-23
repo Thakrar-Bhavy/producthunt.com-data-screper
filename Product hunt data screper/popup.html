@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;width:360px;background:#0d0d0d;color:#fff}
+
+    /* ── Header ── */
+    .header{background:linear-gradient(135deg,#da552f,#ff6b35);padding:11px 14px;display:flex;align-items:center;gap:10px}
+    .header h1{font-size:13px;font-weight:700;letter-spacing:.2px}
+    .header p{font-size:9px;opacity:.85;margin-top:1px}
+
+    /* ── Dev bar ── */
+    .dev-bar{background:#180e08;border-bottom:1px solid #2e1a0e;padding:5px 14px;display:flex;align-items:center;justify-content:space-between}
+    .dev-bar span{font-size:9px;color:#cc7733}
+    .dev-bar strong{color:#ff9944}
+
+    /* ── Body ── */
+    .body{padding:11px 13px}
+
+    /* ── Stats ── */
+    .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:9px}
+    .sc{background:#1a1a1a;border:1px solid #252525;border-radius:7px;padding:6px 3px;text-align:center}
+    .sc .n{font-size:16px;font-weight:700;color:#da552f}
+    .sc .n.g{color:#4caf50}.sc .n.p{color:#aa66ff}.sc .n.o{color:#ff9944}.sc .n.r{color:#ff4444}
+    .sc .l{font-size:7px;color:#666;margin-top:1px;text-transform:uppercase;letter-spacing:.3px}
+
+    /* ── Status box ── */
+    .sbox{background:#1a1a1a;border:1px solid #252525;border-radius:8px;padding:8px 10px;margin-bottom:8px}
+    .slbl{font-size:8px;text-transform:uppercase;color:#666;letter-spacing:1px;margin-bottom:3px}
+    .stxt{font-size:11px;color:#ddd;line-height:1.4}
+    .pbwrap{background:#252525;border-radius:3px;height:4px;margin-top:5px;overflow:hidden}
+    .pb{height:100%;border-radius:3px;transition:width .35s ease;width:0%}
+    .pb.scrape{background:linear-gradient(90deg,#da552f,#ff9a6c)}
+    .pb.ai{background:linear-gradient(90deg,#6633cc,#aa66ff)}
+    .pb.retry{background:linear-gradient(90deg,#cc8800,#ffbb33)}
+
+    /* ── Phase badge ── */
+    .badge{display:none;font-size:8px;padding:2px 7px;border-radius:10px;margin-bottom:3px;font-weight:700;letter-spacing:.5px}
+    .b-scrape{background:#0d2540;color:#4db8ff}
+    .b-ai{background:#1d0d40;color:#aa66ff}
+    .b-retry{background:#2d1d00;color:#ffbb33}
+    .b-done{background:#0d2d0d;color:#44ff88}
+    .b-stop{background:#2d0d0d;color:#ff6666}
+
+    /* ── Log ── */
+    .log{background:#080808;border:1px solid #1e1e1e;border-radius:6px;padding:6px 8px;font-size:9.5px;color:#555;height:88px;overflow-y:auto;font-family:monospace;line-height:1.65;margin-bottom:8px}
+    .log .s{color:#4caf50}.log .e{color:#f44336}.log .a{color:#aa66ff}.log .i{color:#4db8ff}.log .r{color:#ffbb33}.log .w{color:#ff9944}
+
+    /* ── Options ── */
+    .opts{background:#1a1a1a;border:1px solid #252525;border-radius:8px;padding:8px 10px;margin-bottom:8px}
+    .opts-t{font-size:8px;color:#666;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+    .opt-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+    .opt-row:last-child{margin-bottom:0}
+    .opt-lbl{font-size:10px;color:#ccc}
+    .opt-sub{font-size:8px;color:#555;margin-top:1px}
+    select{background:#222;color:#fff;border:1px solid #333;border-radius:4px;padding:2px 5px;font-size:10px}
+    .tog{position:relative;width:28px;height:15px;flex-shrink:0}
+    .tog input{opacity:0;width:0;height:0}
+    .tog .sl{position:absolute;cursor:pointer;inset:0;background:#2a2a2a;border-radius:15px;transition:.25s}
+    .tog .sl:before{position:absolute;content:"";height:11px;width:11px;left:2px;bottom:2px;background:#fff;border-radius:50%;transition:.25s}
+    .tog input:checked+.sl{background:#da552f}
+    .tog input:checked+.sl:before{transform:translateX(13px)}
+
+    /* ── Buttons ── */
+    .btn{width:100%;padding:9px;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;transition:all .18s;margin-bottom:5px;letter-spacing:.2px}
+    .btn:disabled{opacity:.35;cursor:not-allowed;transform:none!important}
+    .btn-start{background:linear-gradient(135deg,#da552f,#ff7040);color:#fff}
+    .btn-start:hover:not(:disabled){opacity:.9;transform:translateY(-1px)}
+    .btn-stop{background:linear-gradient(135deg,#991111,#dd3333);color:#fff}
+    .btn-stop:hover:not(:disabled){opacity:.9;transform:translateY(-1px)}
+    .btn-retry{background:linear-gradient(135deg,#996600,#dd9922);color:#fff}
+    .btn-retry:hover:not(:disabled){opacity:.9;transform:translateY(-1px)}
+    .btn2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+    .btn-dl{background:#1a1a1a;color:#aaa;border:1px solid #2a2a2a;padding:8px;border-radius:7px;font-size:10px;font-weight:700;cursor:pointer;transition:all .18s}
+    .btn-dl:hover:not(:disabled){border-color:#da552f;color:#fff}
+    .btn-dl:disabled{opacity:.35;cursor:not-allowed}
+    .btn-clr{background:#1a0a0a;color:#ff6666;border:1px solid #2a1a1a;padding:8px;border-radius:7px;font-size:10px;font-weight:700;cursor:pointer;transition:all .18s}
+    .btn-clr:hover{background:#dd2222;color:#fff;border-color:#dd2222}
+
+    /* ── Alert banner ── */
+    .alert{border-radius:6px;padding:6px 9px;font-size:9.5px;line-height:1.5;margin-bottom:7px;display:none}
+    .alert-warn{background:#181200;border:1px solid #332500;color:#cc9922}
+    .alert-retry{background:#181000;border:1px solid #332200;color:#ffaa33}
+    .alert-info{background:#001520;border:1px solid #003050;color:#44aaff}
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div style="font-size:20px">🚀</div>
+    <div><h1>Product Hunt Scraper</h1><p>Neweb.ai Creations – Producthunt.com Data Scraper</p></div>
+  </div>
+  <div class="dev-bar">
+    <span>👨‍💻 Dev: <strong>Bhavy Thakrar</strong></span>
+    <span>📞 <strong>8200969122</strong></span>
+  </div>
+  <div class="body">
+
+    <div class="alert alert-warn" id="alertWarn">⚠️ Navigate to a Product Hunt <strong>leaderboard page</strong> before starting.</div>
+    <div class="alert alert-retry" id="alertRetry">🔄 <strong id="missingNum">0</strong> records still missing data — click <strong>Retry Missing</strong> to try again.</div>
+    <div class="alert alert-info" id="alertStop">⏹ Stopped early — <strong id="fetchedSoFar">0</strong> records fetched. You can download partial data.</div>
+
+    <div class="stats">
+      <div class="sc"><div class="n" id="cTotal">0</div><div class="l">Total</div></div>
+      <div class="sc"><div class="n g" id="cDone">0</div><div class="l">Done</div></div>
+      <div class="sc"><div class="n p" id="cLI">0</div><div class="l">LinkedIn</div></div>
+      <div class="sc"><div class="n o" id="cWeb">0</div><div class="l">Websites</div></div>
+      <div class="sc"><div class="n r" id="cMiss">0</div><div class="l">Missing</div></div>
+    </div>
+
+    <div class="sbox">
+      <div class="slbl">Status</div>
+      <span class="badge" id="badge"></span>
+      <div class="stxt" id="stxt">Ready — go to a PH leaderboard page and click Start.</div>
+      <div class="pbwrap" id="pbwrap" style="display:none"><div class="pb scrape" id="pb"></div></div>
+    </div>
+
+    <div class="log" id="log"><span style="color:#333">Waiting...</span></div>
+
+    <div class="opts">
+      <div class="opts-t">⚙️ Options</div>
+      <div class="opt-row">
+        <span class="opt-lbl">Parallel tabs</span>
+        <select id="concurrency">
+          <option value="3">3 — safe</option>
+          <option value="5" selected>5 — fast</option>
+          <option value="8">8 — turbo</option>
+          <option value="10">10 — max</option>
+        </select>
+      </div>
+      <div class="opt-row">
+        <div><div class="opt-lbl">🤖 AI LinkedIn (Mistral)</div><div class="opt-sub">Auto-find company LinkedIn pages</div></div>
+        <label class="tog"><input type="checkbox" id="aiToggle" checked><span class="sl"></span></label>
+      </div>
+      <div class="opt-row">
+        <div><div class="opt-lbl">🔄 Auto-retry after complete</div><div class="opt-sub">Auto re-fetch missing websites + LinkedIn</div></div>
+        <label class="tog"><input type="checkbox" id="autoRetry" checked><span class="sl"></span></label>
+      </div>
+    </div>
+
+    <button class="btn btn-start" id="btnStart">▶ Start Scraping</button>
+    <button class="btn btn-stop"  id="btnStop"  style="display:none">⏹ Stop &amp; Save Progress</button>
+    <button class="btn btn-retry" id="btnRetry" disabled>🔄 Retry Missing Data</button>
+    <div class="btn2">
+      <button class="btn-dl"  id="btnDL"  disabled>⬇ Download CSV</button>
+      <button class="btn-clr" id="btnClr">✕ Clear All</button>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
